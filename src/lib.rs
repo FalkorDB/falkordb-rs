@@ -1858,9 +1858,13 @@ mod test_server_tests {
 
     #[test]
     fn server_module_version_matches_module_list() {
-        // 4.x or 6.x: CI runs the suites against both.
+        // 4.x or 6.x, which CI runs the suites against, or the nightly `edge` image: builds of
+        // FalkorDB's main branch report 999999.
         let version = server_module_version();
-        assert!((40000..70000).contains(&version), "{version}");
+        assert!(
+            (40000..70000).contains(&version) || version == 999999,
+            "{version}"
+        );
         // The same server answers the same way twice, over either protocol.
         assert_eq!(server_module_version(), version);
     }

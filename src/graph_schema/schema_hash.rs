@@ -531,15 +531,36 @@ mod tests {
     }
 
     #[test]
-    fn offer_keeps_a_newer_schema_than_the_reply() {
-        // A replica that is behind, or two replies that crossed.
-        let mut cache = after_offer(
-            Some((2, names(&["A", "B"], &["R"], &["k"]))),
-            1,
-            names(&["A"], &[], &["k"]),
+    fn offer_skips_a_reply_that_crossed_a_newer_one() {
+        // The request sent hash 1; by the time its reply lands, another reply moved the cache to
+        // hash 2. The reply may predate that one, so the cache keeps what it has.
+        let mut cache = cached(2, names(&["A", "B"], &["R"], &["k"]));
+        cache.offer(
+            &GraphSchema::from_reply_names("g", 3, names(&["A"], &[], &["k"])),
+            Some(1),
         );
         assert_eq!(cache.hash, Some(2));
         assert_eq!(label(&mut cache, 1).unwrap(), "B");
+    }
+
+    #[test]
+    fn offer_takes_a_recreated_schema_that_starts_with_the_old_names() {
+        // The graph was recreated with a prefix of its old names (#443). The request sent the
+        // cached hash and the server called it stale, so the reply is newer, even though its lists
+        // start the cached ones. Keeping the old names would make every later request send their
+        // stale hash and get the full names back.
+        let mut cache = after_offer(
+            Some((1, names(&["Person"], &[], &["name", "age"]))),
+            2,
+            names(&["Person"], &[], &["name"]),
+        );
+        assert_eq!(cache.hash, Some(2));
+        assert_eq!(cache.request_hash(), 2);
+        assert_eq!(cache.properties().len(), 1);
+        assert_eq!(
+            cache.parse_single_id(0, SchemaType::Properties).unwrap(),
+            "name"
+        );
     }
 
     #[test]

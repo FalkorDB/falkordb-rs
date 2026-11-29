@@ -6,6 +6,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Keep the schema cache current after a graph is recreated with names that start with the old ones,
+  for example when a graph is dropped and reloaded with fewer properties. The cache kept the old
+  names, taking the new ones for an older version of the same graph, so every later query sent the
+  old `SCHEMA_HASH` and the server sent the full names back with every reply. Decoding was never
+  wrong, but each query paid for the names. The cache now takes the names in a reply whenever the
+  request was sent with the hash the cache still holds, and skips only a reply that another one
+  overtook. A batch keeps the names from the last of its replies that carried any
+  ([#443](https://github.com/FalkorDB/falkordb-rs/issues/443))
+
 ## [0.11.4](https://github.com/FalkorDB/falkordb-rs/compare/v0.11.3...v0.11.4) - 2026-11-26
 
 ### Added

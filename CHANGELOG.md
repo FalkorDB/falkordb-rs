@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   request was sent with the hash the cache still holds, and skips only a reply that another one
   overtook. A batch keeps the names from the last of its replies that carried any
   ([#443](https://github.com/FalkorDB/falkordb-rs/issues/443))
+  ([#444](https://github.com/FalkorDB/falkordb-rs/pull/444))
 
 ## [0.11.4](https://github.com/FalkorDB/falkordb-rs/compare/v0.11.3...v0.11.4) - 2026-11-26
 

@@ -2226,6 +2226,147 @@ mod schema_hash {
         let _ = graph.delete();
     }
 
+    /// A raw RESP2 connection to the test server.
+    fn raw_connection() -> redis::Connection {
+        redis::Client::open(test_server_url().replacen("falkor://", "redis://", 1))
+            .and_then(|client| client.get_connection())
+            .expect("a raw connection to the test server")
+    }
+
+    /// Watches the server with `MONITOR` and collects, in order, the `SCHEMA_HASH` argument of
+    /// every `GRAPH.QUERY <graph> <query>` the server receives until [`finish`](Self::finish).
+    struct SchemaHashMonitor {
+        reader: std::thread::JoinHandle<Vec<String>>,
+        sentinel: String,
+    }
+
+    impl SchemaHashMonitor {
+        fn start(
+            graph: &str,
+            query: &str,
+        ) -> Self {
+            let mut conn = raw_connection();
+            conn.set_read_timeout(Some(std::time::Duration::from_secs(30)))
+                .expect("read timeout");
+            conn.send_packed_command(&redis::cmd("MONITOR").get_packed_command())
+                .expect("MONITOR");
+            conn.recv_response().expect("MONITOR is on");
+            let sentinel = format!("schema-hash-monitor-done-{graph}");
+            let prefix = format!("\"GRAPH.QUERY\" \"{graph}\" \"{query}\"");
+            let done = format!("\"ECHO\" \"{sentinel}\"");
+            let reader = std::thread::spawn(move || {
+                let mut hashes = Vec::new();
+                loop {
+                    let line: String =
+                        redis::from_redis_value(conn.recv_response().expect("a MONITOR line"))
+                            .expect("MONITOR lines are strings");
+                    if line.contains(&done) {
+                        return hashes;
+                    }
+                    if line.contains(&prefix) {
+                        let (_, rest) = line
+                            .split_once("\"SCHEMA_HASH\" \"")
+                            .unwrap_or_else(|| panic!("no SCHEMA_HASH in {line}"));
+                        hashes.push(rest.split('"').next().unwrap().to_string());
+                    }
+                }
+            });
+            Self { reader, sentinel }
+        }
+
+        fn finish(self) -> Vec<String> {
+            let _: String = redis::cmd("ECHO")
+                .arg(&self.sentinel)
+                .query(&mut raw_connection())
+                .expect("ECHO");
+            self.reader.join().expect("the MONITOR reader")
+        }
+    }
+
+    /// Whether a reply to `query` on `graph` sent with `SCHEMA_HASH hash` carries the hash only,
+    /// i.e. the server calls `hash` current.
+    fn hash_is_current(
+        graph: &str,
+        query: &str,
+        hash: &str,
+    ) -> bool {
+        let reply: Vec<redis::Value> = redis::cmd("GRAPH.QUERY")
+            .arg(graph)
+            .arg(query)
+            .arg("--compact")
+            .arg("SCHEMA_HASH")
+            .arg(hash)
+            .query(&mut raw_connection())
+            .expect("GRAPH.QUERY");
+        match reply.last() {
+            Some(redis::Value::Array(element)) => element.len() == 2,
+            other => panic!("expected a schema element, got {other:?}"),
+        }
+    }
+
+    /// A graph recreated with a prefix of its old names (`[Person] / [name]` after
+    /// `[Person] / [name, age]`) is not an older version of the old graph: the cache takes its
+    /// names, and later queries send its hash and get the hash alone back (#443).
+    #[rstest::rstest]
+    fn a_graph_recreated_with_a_prefix_of_its_names_moves_the_cache_on(
+        #[values(redis::ProtocolVersion::RESP2, redis::ProtocolVersion::RESP3)]
+        protocol: redis::ProtocolVersion
+    ) {
+        if skip_if_no_server() {
+            return;
+        }
+        let name = format!("schema_hash_prefix_recreate_{protocol:?}");
+        const READ: &str = "MATCH (n) RETURN n";
+        let a = sync_client(true, protocol);
+        let b = sync_client(true, protocol);
+        let mut graph = a.select_graph(&name);
+        let mut writer = b.select_graph(&name);
+        let _ = writer.delete();
+        writer
+            .query("CREATE (:Person {name: 'a', age: 1})")
+            .execute()
+            .expect("create");
+
+        let monitor = SchemaHashMonitor::start(&name, READ);
+        let before = read_node(&mut graph);
+        assert_eq!(before.labels, vec!["Person"]);
+        assert_eq!(before.properties.len(), 2);
+
+        writer.delete().expect("delete");
+        writer
+            .query("CREATE (:Person {name: 'b'})")
+            .execute()
+            .expect("recreate");
+        for _ in 0..3 {
+            let node = read_node(&mut graph);
+            assert_eq!(node.labels, vec!["Person"]);
+            assert_eq!(node.properties.get("name"), Some(&string("b")));
+            assert_eq!(node.properties.len(), 1);
+        }
+        let sent = monitor.finish();
+        assert_eq!(sent.len(), 4, "SCHEMA_HASH sent by each read: {sent:?}");
+
+        if server_has_schema_hash() {
+            let (old, recreated) = (&sent[1], &sent[2]);
+            assert_eq!(sent[0], "0", "nothing cached yet: {sent:?}");
+            assert_ne!(old, "0", "the first read cached the old names: {sent:?}");
+            assert_ne!(
+                recreated, old,
+                "the reply after the recreate replaced the cache: {sent:?}"
+            );
+            assert_eq!(sent[3], *recreated, "the cache kept the new hash: {sent:?}");
+            assert!(
+                hash_is_current(&name, READ, recreated),
+                "the hash sent after the recreate is the server's current one, so those replies \
+                 carry the hash alone"
+            );
+        } else {
+            // The server sends no schema element, so the cache never holds a hash to send.
+            assert!(sent.iter().all(|hash| hash == "0"), "{sent:?}");
+        }
+        let _ = writer.delete();
+    }
+
     #[test]
     fn a_write_that_adds_names_decodes_them() {
         if skip_if_no_server() {

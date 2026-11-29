@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   1.0.0, pinned SHA `dad57fc` → `889755e`), combining the Dependabot updates from
   [#445](https://github.com/FalkorDB/falkordb-rs/pull/445) through
   [#449](https://github.com/FalkorDB/falkordb-rs/pull/449) into one change
+  ([#451](https://github.com/FalkorDB/falkordb-rs/pull/451))
 
 ## [0.11.4](https://github.com/FalkorDB/falkordb-rs/compare/v0.11.3...v0.11.4) - 2026-11-26
 

@@ -2307,24 +2307,27 @@ mod schema_hash {
     /// A graph recreated with a prefix of its old names (`[Person] / [name]` after
     /// `[Person] / [name, age]`) is not an older version of the old graph: the cache takes its
     /// names, and later queries send its hash and get the hash alone back (#443).
-    #[test]
-    fn a_graph_recreated_with_a_prefix_of_its_names_moves_the_cache_on() {
+    #[rstest::rstest]
+    fn a_graph_recreated_with_a_prefix_of_its_names_moves_the_cache_on(
+        #[values(redis::ProtocolVersion::RESP2, redis::ProtocolVersion::RESP3)]
+        protocol: redis::ProtocolVersion
+    ) {
         if skip_if_no_server() {
             return;
         }
-        const NAME: &str = "schema_hash_prefix_recreate";
+        let name = format!("schema_hash_prefix_recreate_{protocol:?}");
         const READ: &str = "MATCH (n) RETURN n";
-        let a = sync_client(true, common::test_protocol());
-        let b = sync_client(true, common::test_protocol());
-        let mut graph = a.select_graph(NAME);
-        let mut writer = b.select_graph(NAME);
+        let a = sync_client(true, protocol);
+        let b = sync_client(true, protocol);
+        let mut graph = a.select_graph(&name);
+        let mut writer = b.select_graph(&name);
         let _ = writer.delete();
         writer
             .query("CREATE (:Person {name: 'a', age: 1})")
             .execute()
             .expect("create");
 
-        let monitor = SchemaHashMonitor::start(NAME, READ);
+        let monitor = SchemaHashMonitor::start(&name, READ);
         let before = read_node(&mut graph);
         assert_eq!(before.labels, vec!["Person"]);
         assert_eq!(before.properties.len(), 2);
@@ -2353,7 +2356,7 @@ mod schema_hash {
             );
             assert_eq!(sent[3], *recreated, "the cache kept the new hash: {sent:?}");
             assert!(
-                hash_is_current(NAME, READ, recreated),
+                hash_is_current(&name, READ, recreated),
                 "the hash sent after the recreate is the server's current one, so those replies \
                  carry the hash alone"
             );

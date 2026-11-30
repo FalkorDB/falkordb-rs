@@ -39,8 +39,9 @@ env:
 
 jobs:
   # The FalkorDB servers to test against, as a JSON matrix: one entry per release line, with the
-  # image and the major version `check-server-line` expects. Resolved here once, because the
-  # `env` context is not available in `jobs.<id>.services.<id>.image`.
+  # image and the line `check-server-line` checks it against (a major version, `edge` or `any`).
+  # Resolved here once, because the `env` context is not available in
+  # `jobs.<id>.services.<id>.image`.
   #
   # - pull requests, pushes and tags: the newest 4.x release and `latest` (6.x);
   # - the nightly run: the newest 4.x release and `edge`;
@@ -86,7 +87,7 @@ jobs:
               case "$line" in
                 4) entries+=("$(entry 4.x 4 "$(just falkordb-image 4)")") ;;
                 6) entries+=("$(entry 6.x 6 "$(just falkordb-image 6)")") ;;
-                edge) entries+=("$(entry edge 6 "$(just falkordb-image edge)")") ;;
+                edge) entries+=("$(entry edge edge "$(just falkordb-image edge)")") ;;
                 *) echo "::error::unknown release line '$line'" >&2; exit 1 ;;
               esac
             done

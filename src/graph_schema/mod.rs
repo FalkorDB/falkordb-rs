@@ -219,52 +219,31 @@ impl GraphSchema {
         }
     }
 
-    /// Takes `reply`'s names and hash unless this cache already holds them, or a newer schema
-    /// that they start. Names are only ever appended, so when each of `reply`'s lists is a prefix
-    /// of the cached one, the reply came from an older version of the graph (a replica that is
-    /// behind, or two replies that crossed) and is skipped. Otherwise the graph grew or was
-    /// recreated, and the reply replaces the cache. Names from a refresh (no hash) are always
-    /// replaced.
+    /// Takes `reply`'s names and hash when the request was sent with the hash this cache holds
+    /// now. `sent_hash` is the hash the request carried. While the cache still holds it, no other
+    /// reply has moved the cache since, and the server called that hash out of date, so `reply` is
+    /// newer: the graph grew, or was deleted or recreated, whatever its names now look like.
+    /// Once another reply has moved the cache on, `reply` may predate that one (two replies that
+    /// crossed), so it is skipped. Names from a refresh (no hash) are always replaced.
     ///
-    /// An empty schema (hash 0) starts every list too, so on its own it can't tell an older reply
-    /// from a graph that was deleted or recreated without names. `sent_hash` is the hash the
-    /// request carried: while the cache still holds it, no newer reply has landed, so the empty
-    /// schema is the newer one and replaces the cache.
+    /// Comparing the names can't tell those cases apart: a graph recreated with a prefix of its
+    /// old names (or with none) looks just like an older version of the cached one (#443).
+    /// Neither choice affects decoding, since each reply decodes with the names it carried or with
+    /// the schema its request sent. A replica that is behind can move the cache back while reads
+    /// alternate between it and the primary, costing one names payload per switch.
     pub(crate) fn offer(
         &mut self,
         reply: &GraphSchema,
         sent_hash: Option<i64>,
     ) {
-        let wiped = reply.hash == Some(0) && self.hash == sent_hash;
-        let older = !wiped && reply.is_prefix_of(self);
-        if self.hash.is_some() && (self.hash == reply.hash || older) {
+        let current = self.hash.is_none() || self.hash == sent_hash;
+        if !current || self.hash == reply.hash {
             return;
         }
         self.hash = reply.hash;
         self.labels = Arc::clone(&reply.labels);
         self.properties = Arc::clone(&reply.properties);
         self.relationships = Arc::clone(&reply.relationships);
-    }
-
-    /// Whether each of this schema's lists starts the matching list of `other`. Both hold names by
-    /// position (ids 0, 1, 2, ...), as every schema with a hash does.
-    fn is_prefix_of(
-        &self,
-        other: &GraphSchema,
-    ) -> bool {
-        [
-            SchemaType::Labels,
-            SchemaType::Properties,
-            SchemaType::Relationships,
-        ]
-        .into_iter()
-        .all(|schema_type| {
-            let (mine, theirs) = (
-                self.get_id_map_by_schema_type(schema_type),
-                other.get_id_map_by_schema_type(schema_type),
-            );
-            mine.len() <= theirs.len() && mine.iter().all(|(id, name)| theirs.get(id) == Some(name))
-        })
     }
 
     /// The schema a reply carrying `element` decodes with, given the schema whose hash the

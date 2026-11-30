@@ -28,6 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [#449](https://github.com/FalkorDB/falkordb-rs/pull/449) into one change
   ([#451](https://github.com/FalkorDB/falkordb-rs/pull/451))
 
+- Restore the nightly runs against the FalkorDB `edge` image, which have failed since Nov 27. Its
+  builds report graph module version 999999, and two checks expected 6.x: `just
+  check-server-line` stopped every integration, tokio and cluster job before its tests ran, and a
+  unit test failed the coverage run. Both now accept 999999 for `edge`
+  ([#452](https://github.com/FalkorDB/falkordb-rs/pull/452))
+
 ## [0.11.4](https://github.com/FalkorDB/falkordb-rs/compare/v0.11.3...v0.11.4) - 2026-11-26
 
 ### Added

@@ -483,7 +483,8 @@ test-falkordb-image:
     scripts/test-falkordb-image.sh
 
 # Print the server on host:port and the protocol the tests will speak, and fail unless the
-# server's graph module belongs to release `line` (`4`, `6`, or `edge`, which is 6.x today).
+# server's graph module belongs to release `line`: `4`, `6`, or `edge`. Builds of FalkorDB's main
+# branch (the `edge` image) report module version 999999; `edge` accepts that or a 6.x version.
 # `any` only prints, for a manual CI run against one explicit tag.
 check-server-line line:
     #!/usr/bin/env bash
@@ -492,9 +493,13 @@ check-server-line line:
     version=$(redis-cli --raw -h {{quote(host)}} -p {{quote(port)}} MODULE LIST \
         | awk 'prev == "name" { name = $0 } prev == "ver" && name == "graph" { print; exit } { prev = $0 }')
     echo "FalkorDB module ${version:-unknown}, tests over {{protocol}}"
-    case {{quote(line)}} in edge) major=6 ;; any) exit 0 ;; *) major={{quote(line)}} ;; esac
+    case {{quote(line)}} in
+        any) exit 0 ;;
+        edge) [ "$version" = 999999 ] && exit 0; major=6; expected="a FalkorDB main-branch build (999999) or 6.x" ;;
+        *) major={{quote(line)}}; expected="a FalkorDB ${major}.x" ;;
+    esac
     if [ -z "$version" ] || [ $((version / 10000)) -ne "$major" ]; then
-        echo "::error::expected a FalkorDB ${major}.x server for line {{line}}, got module version '${version}'" >&2
+        echo "::error::expected ${expected} server for line {{line}}, got module version '${version}'" >&2
         exit 1
     fi
 

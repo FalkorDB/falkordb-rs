@@ -1856,11 +1856,26 @@ mod test_server_tests {
         }
     }
 
+    /// Whether `version` is a server CI runs the suites against: 4.x, 6.x, or the nightly `edge`
+    /// image, whose builds of FalkorDB's main branch report 999999.
+    fn is_tested_server_version(version: i64) -> bool {
+        matches!(version, 40000..=69999 | 999999)
+    }
+
+    #[test]
+    fn tested_server_versions() {
+        for version in [40000, 42205, 60004, 60201, 69999, 999999] {
+            assert!(is_tested_server_version(version), "{version}");
+        }
+        for version in [0, 39999, 70000, 99999, 999998] {
+            assert!(!is_tested_server_version(version), "{version}");
+        }
+    }
+
     #[test]
     fn server_module_version_matches_module_list() {
-        // 4.x or 6.x: CI runs the suites against both.
         let version = server_module_version();
-        assert!((40000..70000).contains(&version), "{version}");
+        assert!(is_tested_server_version(version), "{version}");
         // The same server answers the same way twice, over either protocol.
         assert_eq!(server_module_version(), version);
     }

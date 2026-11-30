@@ -20,6 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Other
 
+- Bump the `redis` crate (1.8.2 → 1.8.3), the `sha2` crate (0.11.1 → 0.11.2), the
+  `github/codeql-action` (`init` and `analyze`) GitHub Action (4.39.3 → 4.39.5, pinned SHA
+  `33d7b85` → `915412f`) and the `rojopolis/spellcheck-github-actions` GitHub Action (0.69.0 →
+  1.0.0, pinned SHA `dad57fc` → `889755e`), combining the Dependabot updates from
+  [#445](https://github.com/FalkorDB/falkordb-rs/pull/445) through
+  [#449](https://github.com/FalkorDB/falkordb-rs/pull/449) into one change
+  ([#451](https://github.com/FalkorDB/falkordb-rs/pull/451))
+
 - Restore the nightly runs against the FalkorDB `edge` image, which have failed since Nov 27. Its
   builds report graph module version 999999, and two checks expected 6.x: `just
   check-server-line` stopped every integration, tokio and cluster job before its tests ran, and a

@@ -292,14 +292,15 @@ fn check_reply_count(
 
 /// Parses each reply, in submission order. A reply with a schema element decodes with the names it
 /// carries, or with `sent` (the schema whose hash the batch sent) when that hash is still current; a
-/// reply without one decodes under `graph_schema`, refreshing it on a miss. Also returns the names
-/// the replies carried, for the caller to offer to the cache.
+/// reply without one decodes under `graph_schema`, refreshing it on a miss. Also returns the newest
+/// names the replies carried, for the caller to offer to the cache: the queries ran in order, so
+/// the last reply with names has the newest ones.
 fn parse_replies(
     replies: Vec<redis::Value>,
     sent: &GraphSchema,
     graph_schema: &mut GraphSchema,
-) -> (Vec<BatchItemResult>, Vec<GraphSchema>) {
-    let mut new_names = Vec::new();
+) -> (Vec<BatchItemResult>, Option<GraphSchema>) {
+    let mut new_names = None;
     let items = replies
         .into_iter()
         .map(|reply| {
@@ -309,7 +310,7 @@ fn parse_replies(
                     let mut reply = reply_schema(sent, element)?;
                     let result = dispatch_query_response(res, &mut reply.schema, build_vec_rows);
                     if reply.new_names {
-                        new_names.push(reply.schema);
+                        new_names = Some(reply.schema);
                     }
                     result
                 }
@@ -347,7 +348,7 @@ fn weave_replies(
     check_reply_count(submitted, &replies)?;
     let sent = graph_schema.snapshot();
     let (parsed, new_names) = parse_replies(replies, &sent, graph_schema);
-    for names in &new_names {
+    if let Some(names) = &new_names {
         graph_schema.offer(names, sent.hash());
     }
     fill_slots(slots, submitted, parsed)
@@ -437,7 +438,9 @@ impl BatchBuilder<'_, crate::AsyncGraph> {
                 Ok(parse_replies(replies, &sent, schema))
             })
             .await?;
-        self.graph.offer_reply_schemas(&new_names, sent.hash());
+        if let Some(names) = &new_names {
+            self.graph.offer_reply_schema(names, sent.hash());
+        }
         fill_slots(slots, &submitted, parsed)
     }
 }
@@ -619,7 +622,7 @@ mod tests {
             &schema.snapshot(),
             &mut schema,
         );
-        schema.offer(&new_names[0], None);
+        schema.offer(&new_names.expect("names"), None);
         assert_eq!(schema.request_hash(), 1);
 
         let replies = vec![
@@ -638,6 +641,17 @@ mod tests {
         assert_eq!(label(&out[0]), vec!["Added"]);
         assert_eq!(label(&out[1]), vec!["Sent"]);
         assert_eq!(schema.request_hash(), 2);
+
+        // Two writes in one batch each add a name, so both replies bring names, the second newer
+        // than the first. The cache ends on the second, not on the first one it took.
+        let replies = vec![
+            node_reply(2, element(3, Some(&["Sent", "Added", "More"]))),
+            node_reply(3, element(4, Some(&["Sent", "Added", "More", "Last"]))),
+        ];
+        let out = weave_replies(vec![None, None], &[0, 1], replies, &mut schema).expect("woven");
+        assert_eq!(label(&out[0]), vec!["More"]);
+        assert_eq!(label(&out[1]), vec!["Last"]);
+        assert_eq!(schema.request_hash(), 4);
     }
 
     #[test]

@@ -104,20 +104,14 @@ impl AsyncGraph {
         }
     }
 
-    /// Offers names that replies carried to the shared cache, which keeps the newest schema.
-    /// `sent_hash` is the hash the requests carried.
-    pub(crate) fn offer_reply_schemas(
+    /// Offers names that a reply carried to the shared cache (see [`GraphSchema::offer`]).
+    /// `sent_hash` is the hash the request carried.
+    pub(crate) fn offer_reply_schema(
         &self,
-        schemas: &[GraphSchema],
+        schema: &GraphSchema,
         sent_hash: Option<i64>,
     ) {
-        if schemas.is_empty() {
-            return;
-        }
-        let mut cache = self.graph_schema.write();
-        for schema in schemas {
-            cache.offer(schema, sent_hash);
-        }
+        self.graph_schema.write().offer(schema, sent_hash);
     }
 
     /// Parses `raw` against the shared schema cache, refreshing the cache asynchronously on a miss.
@@ -870,9 +864,21 @@ mod tests {
         assert_eq!(label.unwrap(), "Sent");
         assert_eq!(graph.schema_snapshot().request_hash(), 2);
 
-        // A reply with names decodes with them and moves the cache on.
+        // A reply with names decodes with them. Its request sent hash 1, and the cache has moved on
+        // since, so the reply may predate the one that moved it: the cache keeps hash 2.
         let label = graph
             .decode_reply(vec![element(3, Some("New"))], &sent, label_zero)
+            .await;
+        assert_eq!(label.unwrap(), "New");
+        assert_eq!(graph.schema_snapshot().request_hash(), 2);
+
+        // A reply to a request sent with the cached hash is newer, and moves the cache on.
+        let label = graph
+            .decode_reply(
+                vec![element(3, Some("New"))],
+                &graph.schema_snapshot(),
+                label_zero,
+            )
             .await;
         assert_eq!(label.unwrap(), "New");
         assert_eq!(graph.schema_snapshot().request_hash(), 3);

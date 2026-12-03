@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.5](https://github.com/FalkorDB/falkordb-rs/compare/v0.11.4...v0.11.5) - 2026-12-03
+
 ### Fixed
 
 - Keep the schema cache current after a graph is recreated with names that start with the old ones,

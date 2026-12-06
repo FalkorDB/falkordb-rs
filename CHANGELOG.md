@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking (behavior):** the `metrics` feature records through the `metrics` crate 0.25 instead
+  of 0.24. A recorder built on `metrics` 0.24, such as one from `metrics-exporter-prometheus` 0.18
+  or older, no longer sees falkordb's counters and histograms, and nothing reports an error. Install
+  a recorder built on `metrics` 0.25, for example from `metrics-exporter-prometheus` 0.19 or newer
+  ([#459](https://github.com/FalkorDB/falkordb-rs/pull/459))
+
 ### Fixed
 
 - Keep the schema cache current after a graph is recreated with names that start with the old ones,
@@ -25,6 +33,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   check-server-line` stopped every integration, tokio and cluster job before its tests ran, and a
   unit test failed the coverage run. Both now accept 999999 for `edge`
   ([#452](https://github.com/FalkorDB/falkordb-rs/pull/452))
+- Bump the `metrics` crate (0.24.6 → 0.25.1), the `backon` crate (1.6.0 → 1.7.0), the `sha2`
+  crate (0.11.1 → 0.11.2), the `metrics-util` dev-dependency (0.20.4 → 0.21.0), the `approx`
+  dev-dependency (0.5.1 → 0.7.0), the `taiki-e/install-action` GitHub Action (2.90.10 → 2.90.12,
+  pinned SHA `893d6ee` → `43dc658`, now on every use) and the
+  `rojopolis/spellcheck-github-actions` GitHub Action (1.0.0 → 1.0.1, pinned SHA `889755e` →
+  `78be9db`), combining the Dependabot updates from
+  [#446](https://github.com/FalkorDB/falkordb-rs/pull/446) and
+  [#453](https://github.com/FalkorDB/falkordb-rs/pull/453) through
+  [#458](https://github.com/FalkorDB/falkordb-rs/pull/458) into one change
+  ([#459](https://github.com/FalkorDB/falkordb-rs/pull/459))
 
 ## [0.11.4](https://github.com/FalkorDB/falkordb-rs/compare/v0.11.3...v0.11.4) - 2026-11-26
 

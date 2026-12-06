@@ -16,7 +16,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Spellcheck
-        uses: rojopolis/spellcheck-github-actions@889755ea86df2d6fdafc6cb169372029f8a5d6bb # 1.0.0
+        uses: rojopolis/spellcheck-github-actions@78be9dbb78217f6319c989414ffa21aae05abf37 # 1.0.1
         with:
           config_path: .github/spellcheck-settings.yml
           task_name: Markdown
@@ -32,7 +32,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Spellcheck blog posts
-        uses: rojopolis/spellcheck-github-actions@889755ea86df2d6fdafc6cb169372029f8a5d6bb # 1.0.0
+        uses: rojopolis/spellcheck-github-actions@78be9dbb78217f6319c989414ffa21aae05abf37 # 1.0.1
         with:
           config_path: .github/spellcheck-settings.yml
           task_name: Blog
@@ -55,7 +55,7 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: printf '# %s\n' "$PR_TITLE" > .pr-title.md
       - name: Spellcheck PR title
-        uses: rojopolis/spellcheck-github-actions@889755ea86df2d6fdafc6cb169372029f8a5d6bb # 1.0.0
+        uses: rojopolis/spellcheck-github-actions@78be9dbb78217f6319c989414ffa21aae05abf37 # 1.0.1
         with:
           config_path: .github/spellcheck-settings.yml
           task_name: PRTitle
@@ -75,7 +75,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: taiki-e/install-action@88ada01c46e65c47040a0ae865537cc76fcd0e1c # just
+      - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12; just
         with:
           tool: just
       - name: Check PR title is a Conventional Commit

@@ -882,7 +882,9 @@ All labels are **bounded, low-cardinality** values: `command` is an allowlist of
 (unknown ⇒ `other`), `operation`/`strategy`/`error_kind` are small fixed sets. The graph name, query
 text, and query fingerprint are **never** used as labels (they are unbounded and would explode metric
 cardinality) — those belong on `tracing` spans, not metrics. Like `tracing`, recording is a no-op
-until you install a recorder; for example, with `metrics-exporter-prometheus`:
+until you install a recorder. The recorder must be built on `metrics` 0.25, the version this crate
+records through; one built on another version never sees these metrics. For example, with
+`metrics-exporter-prometheus` 0.19 or newer:
 
 ```rust
 let builder = metrics_exporter_prometheus::PrometheusBuilder::new();

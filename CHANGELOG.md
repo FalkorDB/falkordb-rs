@@ -10,8 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Breaking (behavior):** the `metrics` feature records through the `metrics` crate 0.25 instead
   of 0.24. A recorder built on `metrics` 0.24, such as one from `metrics-exporter-prometheus` 0.18
-  or older, no longer sees falkordb's counters and histograms, and nothing reports an error. Install
-  a recorder built on `metrics` 0.25, for example from `metrics-exporter-prometheus` 0.19 or newer
+  or older, no longer sees the client's counters and histograms, and nothing reports an error.
+  Install a recorder built on `metrics` 0.25, for example from `metrics-exporter-prometheus` 0.19 or
+  newer
   ([#459](https://github.com/FalkorDB/falkordb-rs/pull/459))
 
 ### Fixed

@@ -60,7 +60,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: taiki-e/install-action@88ada01c46e65c47040a0ae865537cc76fcd0e1c # just
+      - uses: taiki-e/install-action@893d6ee8d714b6c7dfe2bcd94e5759e9a7958a7e # just
         with:
           tool: just
 
@@ -142,7 +142,7 @@ jobs:
           toolchain: stable
           override: true
 
-      - uses: taiki-e/install-action@88ada01c46e65c47040a0ae865537cc76fcd0e1c # just
+      - uses: taiki-e/install-action@893d6ee8d714b6c7dfe2bcd94e5759e9a7958a7e # just
         with:
           tool: just
 
@@ -233,7 +233,7 @@ jobs:
           toolchain: stable
           override: true
 
-      - uses: taiki-e/install-action@88ada01c46e65c47040a0ae865537cc76fcd0e1c # just
+      - uses: taiki-e/install-action@893d6ee8d714b6c7dfe2bcd94e5759e9a7958a7e # just
         with:
           tool: just
 
@@ -305,7 +305,7 @@ jobs:
           toolchain: stable
           override: true
 
-      - uses: taiki-e/install-action@88ada01c46e65c47040a0ae865537cc76fcd0e1c # just, nextest
+      - uses: taiki-e/install-action@893d6ee8d714b6c7dfe2bcd94e5759e9a7958a7e # just, nextest
         with:
           tool: just,nextest
 
@@ -347,7 +347,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: taiki-e/install-action@88ada01c46e65c47040a0ae865537cc76fcd0e1c # just
+      - uses: taiki-e/install-action@893d6ee8d714b6c7dfe2bcd94e5759e9a7958a7e # just
         with:
           tool: just
 

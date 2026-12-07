@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0](https://github.com/FalkorDB/falkordb-rs/compare/v0.11.4...v0.12.0) - 2026-12-06
+
 ### Changed
 
 - **Breaking (behavior):** the `metrics` feature records through the `metrics` crate 0.25 instead

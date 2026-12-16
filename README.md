@@ -1079,3 +1079,44 @@ Development setup, the full `just` recipe reference, and how to run the tests an
 Licensed under the [MIT License](https://github.com/FalkorDB/falkordb-rs/blob/main/LICENSE).
 
 <!-- cargo-rdme end -->
+
+## Building on NixOS
+
+The repository ships a `flake.nix` with a development shell containing everything needed to
+build, lint and test: the Rust toolchain (`rustc`, `cargo`, `clippy`, `rustfmt`,
+`rust-analyzer`), `pkg-config` and OpenSSL for the `native-tls` features, `just`,
+`cargo-nextest`, `cargo-deny`, `cargo-rdme`, `curl`, `valkey` (for the `embedded` feature)
+and the Docker client. Flakes must be enabled
+(`nix.settings.experimental-features = [ "nix-command" "flakes" ];`).
+
+```sh
+git clone https://github.com/FalkorDB/falkordb-rs
+cd falkordb-rs
+nix develop            # enter the shell (first run downloads the toolchain)
+
+cargo build
+cargo build --features tokio,rustls     # async + TLS
+cargo clippy --all
+```
+
+Or run a single command without entering the shell:
+
+```sh
+nix develop -c cargo build
+```
+
+`just nix-check` runs the same build-and-lint check that the `Nix` CI workflow runs on every pull
+request (`nix develop -c just nix-check` if you are not already in the shell).
+
+The tests need a running FalkorDB server. With Docker enabled on the host
+(`virtualisation.docker.enable = true;`):
+
+```sh
+nix develop -c just test-local     # starts FalkorDB in Docker, runs the tests, stops it
+# or manually:
+docker run -d --name falkordb -p 6379:6379 falkordb/falkordb:edge
+nix develop -c cargo test
+```
+
+With [direnv](https://direnv.net/) and nix-direnv, `echo "use flake" > .envrc && direnv allow`
+loads the shell automatically when you `cd` into the repository.

@@ -23,6 +23,42 @@ every available recipe:
 just            # or: just --list
 ```
 
+### Nix / NixOS
+
+The repository ships a `flake.nix` with a development shell for Linux (`x86_64-linux` and
+`aarch64-linux`; macOS is not supported). It provides everything needed to build, lint and test,
+including the required CI gates (`just ci` / `just done`) and the server-backed suite: the Rust
+toolchain (`rustc`, `cargo`, `clippy`, `rustfmt`, `rust-analyzer`), `pkg-config` and OpenSSL for
+the `native-tls` features, `just`, `cargo-nextest`, `cargo-deny`, `cargo-rdme` (pinned to the
+version CI uses), `curl`, `valkey` (for the `embedded` feature), the Docker client, and Python with
+the `falkordb` client for `just db-populate`.
+
+A few optional recipes need tools the shell does not include. Install them separately if you use
+those recipes: `cargo-llvm-cov` for `just coverage`, `pyspelling` and `aspell` for the
+`spellcheck*` recipes, and `zola` for the `blog-*` recipes.
+
+```bash
+nix develop                               # enter the shell
+just build                                # then use the recipes as usual
+cargo build --features tokio-rustls       # e.g. async + TLS
+
+nix develop -c just test-local            # or run one command without entering the shell
+```
+
+`just test-local` needs Docker on the host (`virtualisation.docker.enable = true;` on NixOS). To
+manage the server yourself instead, start it and load the fixture before running the tests:
+
+```bash
+nix develop -c just db-up                 # start FalkorDB in Docker and wait until it is ready
+nix develop -c just db-populate           # load the IMDB fixture the tests rely on
+nix develop -c just test
+nix develop -c just db-down
+```
+
+`just nix-check` runs the same build-and-lint check as the `Nix` CI workflow. With
+[direnv](https://direnv.net/) and nix-direnv, `echo "use flake" > .envrc && direnv allow` loads
+the shell automatically whenever you `cd` into the repository.
+
 ### Common recipes
 
 ```bash

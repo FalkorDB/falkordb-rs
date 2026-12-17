@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.1](https://github.com/FalkorDB/falkordb-rs/compare/v0.12.0...v0.12.1) - 2026-12-17
+
 ### Other
 
 - Bump the `serde` crate (1.0.229 → 1.0.230), the `serde_json` crate (1.0.154 → 1.0.157), the

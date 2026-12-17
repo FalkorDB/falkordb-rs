@@ -25,12 +25,17 @@ just            # or: just --list
 
 ### Nix / NixOS
 
-The repository ships a `flake.nix` whose development shell provides everything the recipes
-need, so on NixOS (or anywhere with Nix and flakes enabled) there is nothing else to install:
-the Rust toolchain (`rustc`, `cargo`, `clippy`, `rustfmt`, `rust-analyzer`), `pkg-config` and
-OpenSSL for the `native-tls` features, `just`, `cargo-nextest`, `cargo-deny`, `cargo-rdme`,
-`curl`, `valkey` (for the `embedded` feature), the Docker client, and Python with the `falkordb`
-client for `just db-populate`.
+The repository ships a `flake.nix` with a development shell for Linux (`x86_64-linux` and
+`aarch64-linux`; macOS is not supported). It provides everything needed to build, lint and test,
+including the required CI gates (`just ci` / `just done`) and the server-backed suite: the Rust
+toolchain (`rustc`, `cargo`, `clippy`, `rustfmt`, `rust-analyzer`), `pkg-config` and OpenSSL for
+the `native-tls` features, `just`, `cargo-nextest`, `cargo-deny`, `cargo-rdme` (pinned to the
+version CI uses), `curl`, `valkey` (for the `embedded` feature), the Docker client, and Python with
+the `falkordb` client for `just db-populate`.
+
+A few optional recipes need tools the shell does not include. Install them separately if you use
+those recipes: `cargo-llvm-cov` for `just coverage`, `pyspelling` and `aspell` for the
+`spellcheck*` recipes, and `zola` for the `blog-*` recipes.
 
 ```bash
 nix develop                               # enter the shell

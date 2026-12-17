@@ -196,3 +196,8 @@ libc
 json
 whitespace
 Valkey
+Nix
+NixOS
+nix
+direnv
+OpenSSL

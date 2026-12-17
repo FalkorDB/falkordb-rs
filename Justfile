@@ -77,6 +77,13 @@ build:
 build-all:
     cargo build --all-targets --features {{features}}
 
+# Build and lint inside the Nix dev shell from `flake.nix` (matches the `check-nix` CI gate).
+# Needs Nix with flakes enabled; also exercises the native-tls (OpenSSL via pkg-config) path.
+nix-check:
+    nix flake check
+    nix develop --command cargo build --all-targets --features {{features}},tokio-native-tls
+    nix develop --command cargo clippy --all
+
 # Compile every example under the features it needs. CI gate; no server needed. Examples aren't
 # built by `just build`, so this is what keeps them compiling. The TLS example is built in a
 # separate pass with the sync `rustls` backend, which can't coexist with `tokio` in one build.

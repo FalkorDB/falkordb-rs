@@ -200,3 +200,4 @@ Nix
 NixOS
 nix
 direnv
+OpenSSL

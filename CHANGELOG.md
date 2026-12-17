@@ -6,6 +6,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Other
+
+- Bump the `serde` crate (1.0.229 → 1.0.230), the `serde_json` crate (1.0.154 → 1.0.157), the
+  `which` crate (8.0.6 → 8.0.7), the `sha2` crate (0.11.2 → 0.11.3) and, for tests, the `rstest`
+  crate (0.29.0 → 0.29.1)
+  ([#460](https://github.com/FalkorDB/falkordb-rs/pull/460))
+  ([#462](https://github.com/FalkorDB/falkordb-rs/pull/462))
+  ([#467](https://github.com/FalkorDB/falkordb-rs/pull/467))
+  ([#471](https://github.com/FalkorDB/falkordb-rs/pull/471))
+- Bump the `github/codeql-action` (`init` and `analyze`) GitHub Action (4.39.5 → 4.39.6, pinned
+  SHA `915412f` → `8195958`), the `taiki-e/install-action` GitHub Action (2.90.12 → 2.91.1, pinned
+  SHA `43dc658` → `062d828`) and the `MarcoIeni/release-plz-action` GitHub Action (0.5.148 →
+  0.5.149, pinned SHA `66b324f` → `9e6a522`)
+  ([#461](https://github.com/FalkorDB/falkordb-rs/pull/461))
+  ([#466](https://github.com/FalkorDB/falkordb-rs/pull/466))
+  ([#468](https://github.com/FalkorDB/falkordb-rs/pull/468))
+  ([#471](https://github.com/FalkorDB/falkordb-rs/pull/471))
+- Add a Nix flake with a `nix develop` shell for building and testing on NixOS (see
+  `CONTRIBUTING.md`), and a CI job that runs `just nix-check` on every pull request
+  ([#470](https://github.com/FalkorDB/falkordb-rs/pull/470))
+
 ## [0.12.0](https://github.com/FalkorDB/falkordb-rs/compare/v0.11.4...v0.12.0) - 2026-12-06
 
 ### Changed

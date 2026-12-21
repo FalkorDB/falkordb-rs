@@ -205,8 +205,9 @@ FalkorDB instance (use `just db-up` first, or the `*-local` wrappers).
 The [Test Impact](.github/workflows/test-impact.yml) workflow uses `Auryn` to report affected
 tests in each pull request's Actions job summary. It records library and standalone integration
 test coverage on `main` against the `latest` FalkorDB image over RESP2. The report is advisory:
-the full integration matrix and Codecov coverage run unchanged. If the graph cache is missing
-or expires, run the workflow on `main` to rebuild it.
+`Auryn` may omit parameterized Rust cases it cannot match to source, and the full integration
+matrix and Codecov coverage run unchanged. If the graph cache is missing or expires, run the
+workflow on `main` to rebuild it.
 
 ## Testing
 

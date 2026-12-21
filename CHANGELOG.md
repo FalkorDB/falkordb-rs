@@ -8,7 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Other
 
-- Add an advisory `Auryn` test impact report to pull request CI without changing which tests run.
+- Add an advisory `Auryn` test impact report to pull request CI without changing which tests run
+  ([#484](https://github.com/FalkorDB/falkordb-rs/pull/484)).
 
 ## [0.12.1](https://github.com/FalkorDB/falkordb-rs/compare/v0.12.0...v0.12.1) - 2026-12-17
 

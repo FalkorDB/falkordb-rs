@@ -54,6 +54,9 @@ jobs:
         run: pip install falkordb && just db-populate
       - name: Record test coverage
         uses: FalkorDB/auryn-test-impact@51dce304eaba87f83998f0ea38148ddb28b7cff6 # v1.6.5
+        env:
+          # Keep profiles from build scripts and test discovery out of the checkout.
+          LLVM_PROFILE_FILE: ${{ runner.temp }}/auryn-discovery-%p-%m.profraw
         with:
           auryn-version: "1.8.1"
           languages: rust

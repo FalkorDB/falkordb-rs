@@ -1,0 +1,78 @@
+name: Test Impact
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  record:
+    name: Record standalone test coverage
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: write # Auryn removes older graph cache entries after saving the new one.
+    env:
+      CARGO_NET_RETRY: "10"
+      CARGO_HTTP_MULTIPLEXING: "false"
+      FALKORDB_HOST: 127.0.0.1
+      FALKORDB_PORT: "6379"
+      FALKORDB_PROTOCOL: resp2
+    services:
+      falkordb:
+        image: falkordb/falkordb:latest
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1; just
+        with:
+          tool: just
+      - name: Install LLVM coverage tools
+        run: rustup component add llvm-tools-preview
+      - name: Populate test graph
+        run: pip install falkordb && just db-populate
+      - name: Record test coverage
+        uses: FalkorDB/auryn-test-impact@51dce304eaba87f83998f0ea38148ddb28b7cff6 # v1.6.5
+        with:
+          auryn-version: "1.8.1"
+          languages: rust
+          comment: "false"
+
+  report:
+    name: Report standalone test impact
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Report affected tests
+        uses: FalkorDB/auryn-test-impact@51dce304eaba87f83998f0ea38148ddb28b7cff6 # v1.6.5
+        continue-on-error: true
+        with:
+          auryn-version: "1.8.1"
+          languages: rust
+          comment: "false"

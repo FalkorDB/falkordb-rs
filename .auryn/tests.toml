@@ -1,0 +1,4 @@
+[[runner]]
+name = "cargo"
+kind = "cargo"
+command = "just -- auryn-cargo"

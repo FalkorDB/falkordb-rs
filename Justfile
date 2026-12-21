@@ -181,6 +181,11 @@ integration *args:
     FALKORDB_HOST={{host}} FALKORDB_PORT={{port}} FALKORDB_PROTOCOL={{protocol}} \
         cargo test --lib --test integration_tests {{args}} --verbose
 
+# Auryn adds `test` and its own coverage flags; keep its build arguments intact.
+[positional-arguments]
+auryn-cargo subcommand +args:
+    @cargo "$1" --locked --lib --test integration_tests --features {{features}} "${@:2}"
+
 # Run queries through `falkordb` built as a plain dependency (tools/consumer-smoke), without this
 # repo's dev-dependencies, which can switch on features of shared crates that `falkordb` forgot to
 # request (proptest hid regex's `unicode-case`, #421). Needs a server; the integration CI job runs

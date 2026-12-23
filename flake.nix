@@ -38,6 +38,21 @@
             cargoHash = "sha256-ZnWksGby1vEsA2BgvVy3Z2HNx8vZTY7J96GONAAOZKA=";
             doCheck = false;
           };
+
+          # The blog is built with the exact Zola CI uses (`zola_version` in the Justfile,
+          # scripts/install-zola.sh); nixpkgs' is newer. Same checksum-verified release binary.
+          zola = pkgs.stdenv.mkDerivation rec {
+            pname = "zola";
+            version = "0.22.1";
+            src = pkgs.fetchurl {
+              url = "https://github.com/getzola/zola/releases/download/v${version}/zola-v${version}-x86_64-unknown-linux-gnu.tar.gz";
+              sha256 = "0ca09aa40376aaa9ddfb512ff9ad963262ef95edb0d0f2d5ec6961b6f5cf22ef";
+            };
+            sourceRoot = ".";
+            nativeBuildInputs = [ pkgs.autoPatchelfHook ];
+            buildInputs = [ pkgs.stdenv.cc.cc.lib ];
+            installPhase = "install -Dm755 zola $out/bin/zola";
+          };
         in
         {
           default = pkgs.mkShell {
@@ -61,8 +76,14 @@
               curl          # embedded-bundle build.rs downloads the module
               valkey        # server for the `embedded` feature (needs 8.0+)
               docker-client # `just db-*` recipes run FalkorDB in Docker
-              (python3.withPackages (_: [ falkordb-py ]))  # `just db-populate`
-            ];
+              # `just db-populate`; pyspelling + aspell for `just spellcheck*` (CI gate)
+              (python3.withPackages (ps: [ falkordb-py ps.pyspelling ]))
+              (aspellWithDicts (d: [ d.en ]))
+              jq            # test-embedded-valkey, coverage recipes
+              git
+            ]
+            # `just blog-*` (the pinned release binary exists for x86_64 only here)
+            ++ lib.optional stdenv.hostPlatform.isx86_64 zola;
 
             # Let rust-analyzer find the standard library sources.
             RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";

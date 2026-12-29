@@ -36,6 +36,9 @@ jobs:
           tool: just
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
+          # One cache for all jobs, saved only from main: PR caches can't be reused elsewhere.
+          shared-key: cargo-registry
+          save-if: ${{ github.ref == 'refs/heads/main' }}
           # Cache only dependency sources (registry/git), not target/ or ~/.cargo/bin:
           # prevents the crates.io refetch that flaked, with no stale-artifact risk.
           cache-targets: "false"
@@ -54,6 +57,9 @@ jobs:
           tool: just,cargo-deny
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
+          # One cache for all jobs, saved only from main: PR caches can't be reused elsewhere.
+          shared-key: cargo-registry
+          save-if: ${{ github.ref == 'refs/heads/main' }}
           # Cache only dependency sources (registry/git), not target/ or ~/.cargo/bin:
           # prevents the crates.io refetch that flaked, with no stale-artifact risk.
           cache-targets: "false"
@@ -72,6 +78,9 @@ jobs:
           tool: just
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
+          # One cache for all jobs, saved only from main: PR caches can't be reused elsewhere.
+          shared-key: cargo-registry
+          save-if: ${{ github.ref == 'refs/heads/main' }}
           # Cache only dependency sources (registry/git), not target/ or ~/.cargo/bin:
           # prevents the crates.io refetch that flaked, with no stale-artifact risk.
           cache-targets: "false"
@@ -92,6 +101,9 @@ jobs:
           tool: just
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
+          # One cache for all jobs, saved only from main: PR caches can't be reused elsewhere.
+          shared-key: cargo-registry
+          save-if: ${{ github.ref == 'refs/heads/main' }}
           # Cache only dependency sources (registry/git), not target/ or ~/.cargo/bin:
           # prevents the crates.io refetch that flaked, with no stale-artifact risk.
           cache-targets: "false"
@@ -112,6 +124,9 @@ jobs:
           tool: just
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
+          # One cache for all jobs, saved only from main: PR caches can't be reused elsewhere.
+          shared-key: cargo-registry
+          save-if: ${{ github.ref == 'refs/heads/main' }}
           # Cache only dependency sources (registry/git), not target/ or ~/.cargo/bin:
           # prevents the crates.io refetch that flaked, with no stale-artifact risk.
           cache-targets: "false"
@@ -142,6 +157,9 @@ jobs:
           tool: just
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
+          # One cache for all jobs, saved only from main: PR caches can't be reused elsewhere.
+          shared-key: cargo-registry
+          save-if: ${{ github.ref == 'refs/heads/main' }}
           # Cache only dependency sources (registry/git), not target/ or ~/.cargo/bin:
           # prevents the crates.io refetch that flaked, with no stale-artifact risk.
           cache-targets: "false"
@@ -160,6 +178,9 @@ jobs:
           tool: just
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
+          # One cache for all jobs, saved only from main: PR caches can't be reused elsewhere.
+          shared-key: cargo-registry
+          save-if: ${{ github.ref == 'refs/heads/main' }}
           # Cache only dependency sources (registry/git), not target/ or ~/.cargo/bin:
           # prevents the crates.io refetch that flaked, with no stale-artifact risk.
           cache-targets: "false"
@@ -178,6 +199,9 @@ jobs:
           tool: just,nextest
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
+          # One cache for all jobs, saved only from main: PR caches can't be reused elsewhere.
+          shared-key: cargo-registry
+          save-if: ${{ github.ref == 'refs/heads/main' }}
           # Cache only dependency sources (registry/git), not target/ or ~/.cargo/bin:
           # prevents the crates.io refetch that flaked, with no stale-artifact risk.
           cache-targets: "false"
@@ -196,6 +220,9 @@ jobs:
           tool: just
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
+          # One cache for all jobs, saved only from main: PR caches can't be reused elsewhere.
+          shared-key: cargo-registry
+          save-if: ${{ github.ref == 'refs/heads/main' }}
           # Cache only dependency sources (registry/git), not target/ or ~/.cargo/bin:
           # prevents the crates.io refetch that flaked, with no stale-artifact risk.
           cache-targets: "false"

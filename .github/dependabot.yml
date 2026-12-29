@@ -10,6 +10,11 @@ updates:
     # "Bump ..." title would fail it); `build` rides along with the next release.
     commit-message:
       prefix: "build"
+    # One pull request a week for every action, not one per action: each runs the full CI.
+    groups:
+      github-actions:
+        patterns:
+          - "*"
 
   # This is actually for cargo crates
   - package-ecosystem: cargo
@@ -23,3 +28,11 @@ updates:
     # .github/workflows/dependabot-title.yml retitles those to `build` to ride along instead.
     commit-message:
       prefix: "fix"
+    # One pull request a week for the minor and patch bumps, not one per crate: each runs the
+    # full CI. A major bump stays a pull request of its own. dependabot-title.yml retitles a group
+    # whose crates are all dev-only to `build`, as it does a single dev-only bump.
+    groups:
+      cargo:
+        update-types:
+          - "minor"
+          - "patch"

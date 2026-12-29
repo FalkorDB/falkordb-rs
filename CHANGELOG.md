@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.3](https://github.com/FalkorDB/falkordb-rs/compare/v0.12.2...v0.12.3) - 2026-12-29
+
 ### Other
 
 - Group Dependabot updates: one pull request a week for the GitHub Actions and one for the cargo
